@@ -201,6 +201,7 @@ async function startRead(tabId: number): Promise<void> {
       sourceLanguage,
       languageChosenBy,
       targetLanguage,
+      translationEngine: undefined,
       progress: null,
     });
     try {
@@ -211,7 +212,8 @@ async function startRead(tabId: number): Promise<void> {
       translationEngine = translated.engine;
     } catch (error) {
       if (gen !== generation) return;
-      return fail(withPage, { kind: "speechFailed", detail: (error as Error).message });
+      setReading(null); // nothing of this page was spoken: a new target starts the read again
+      return fail({ ...withPage, translationEngine: undefined }, { kind: "speechFailed", detail: (error as Error).message });
     }
   }
 
@@ -290,6 +292,7 @@ async function startSummaryRead(
         language: summaryResult.language,
         sourceLanguage: summaryResult.language,
         targetLanguage,
+        translationEngine: undefined,
         progress: null,
       });
       const translated = await translateStep(
@@ -698,13 +701,17 @@ async function setTargetLanguage(tabId: number, targetLanguage: TargetLanguage):
   if (state.tabId !== tabId) return;
 
   const reading = getReading();
-  const live = (state.status === "playing" || state.status === "paused") && reading !== null;
+  // A read that failed (e.g. its translation) restarts with the new target, like a live read.
+  const failed = state.status === "error" && state.error?.kind === "speechFailed";
+  const live = (state.status === "playing" || state.status === "paused" || failed) && reading !== null;
   if (!live) {
     if (state.status === "working" || state.status === "translating") return startRead(tabId);
+    if (failed) return startRead(tabId); // failed before anything was spoken: read the page again
     await commit({
       ...state,
       targetLanguage,
-      translationEngine: targetLanguage === "original" ? undefined : state.translationEngine,
+      // The pill names the engine of the text being heard; a new target has none yet.
+      translationEngine: targetLanguage === state.targetLanguage ? state.translationEngine : undefined,
     });
     return;
   }
@@ -719,6 +726,9 @@ async function setTargetLanguage(tabId: number, targetLanguage: TargetLanguage):
     const offset = sentenceStart(nextText, approxIndex);
     await commit({
       ...getState(),
+      status: failed ? "working" : getState().status,
+      error: undefined,
+      notice: undefined,
       language: reading.originalLanguage,
       sourceLanguage: reading.originalLanguage,
       targetLanguage,
@@ -739,8 +749,11 @@ async function setTargetLanguage(tabId: number, targetLanguage: TargetLanguage):
   await commit({
     ...getState(),
     status: "translating",
+    error: undefined,
+    notice: undefined,
     sourceLanguage: reading.originalLanguage,
     targetLanguage,
+    translationEngine: undefined,
     progress: null,
   });
 

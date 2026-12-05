@@ -12,11 +12,13 @@ import { PLAYER_PORT_NAME, type PlayerCommand, type PlayerState, type PlayerUpda
 import { chromeTranslatorProvider, warmupOnDeviceTranslator } from "../translate/chromeTranslator";
 import { createView } from "./view";
 
-function warmupForUnknownSource(target: SupportedLanguage): void {
-  const likelySources: SupportedLanguage[] = ["en", "zh", "id"];
-  for (const src of likelySources) {
-    if (src !== target) void warmupOnDeviceTranslator(src, target);
-  }
+// Warm up the on-device translator only for a pair we know: the page's detected language and a
+// different target. No guessed sources (each guess could hold a translator Chrome counts).
+function warmupKnownPair(state: PlayerState | null, target: string): void {
+  const source = state?.sourceLanguage;
+  if (!source || target === "original" || source === target) return;
+  if (!isValidLanguageCode(source) || !isValidLanguageCode(target)) return;
+  void warmupOnDeviceTranslator(source as SupportedLanguage, target as SupportedLanguage);
 }
 
 async function main(): Promise<void> {
@@ -35,24 +37,14 @@ async function main(): Promise<void> {
   const view = createView(root, {
     play: () => {
       const target = latestState?.targetLanguage;
-      const source = latestState?.sourceLanguage ?? latestState?.language;
-      if (target && target !== "original") {
-        if (source && source !== target && isValidLanguageCode(source)) {
-          void warmupOnDeviceTranslator(source, target);
-        } else if (!source) {
-          warmupForUnknownSource(target);
-        }
-      }
+      if (target) warmupKnownPair(latestState, target);
       send({ type: "play", tabId });
     },
     pause: () => send({ type: "pause", tabId }),
     stop: () => send({ type: "stop", tabId }),
     setLanguage: (language) => send({ type: "setLanguage", tabId, language }),
     setTargetLanguage: (targetLanguage) => {
-      if (targetLanguage !== "original") {
-        const source = latestState?.sourceLanguage ?? latestState?.language ?? (targetLanguage === "en" ? "zh" : "en");
-        void warmupOnDeviceTranslator(source, targetLanguage);
-      }
+      warmupKnownPair(latestState, targetLanguage);
       send({ type: "setTargetLanguage", tabId, targetLanguage });
     },
     setMaster: (enabled) => send({ type: "setMaster", tabId, enabled }),
