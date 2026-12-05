@@ -26,6 +26,7 @@ interface ControlsSectionProps {
   retiredVoiceNotice: string | null;
   onVoiceSelect: (voiceId: string) => void;
   disabled?: boolean;
+  mode?: "full" | "summary" | null;
 }
 
 export const ControlsSection: React.FC<ControlsSectionProps> = ({
@@ -39,6 +40,7 @@ export const ControlsSection: React.FC<ControlsSectionProps> = ({
   retiredVoiceNotice,
   onVoiceSelect,
   disabled = false,
+  mode = null,
 }) => {
   const activeVoices = voices.filter((v) => !v.deprecated);
   const currentVoice = getVoiceById(activeVoices, selectedVoice);
@@ -98,7 +100,7 @@ export const ControlsSection: React.FC<ControlsSectionProps> = ({
     <section className="controls-section" aria-label="Language and voice settings">
       <div className="language-bar">
         <div className="detected-lang">
-          <span className="control-label">Detected:</span>{" "}
+          <span className="control-label">{mode === "summary" ? "Summary in:" : "Detected:"}</span>{" "}
           <span className="detected-lang-value">
             {formatDetectedLanguage(detectedLanguage)}
           </span>

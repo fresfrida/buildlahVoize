@@ -186,7 +186,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
           <div className="player-title-wrap">
             <HeadphonesIcon size={18} className="player-headphones-icon" />
             <h2 className="player-title">
-              {title || "Your next listen starts here"}
+              {title || "Your next listen"}
             </h2>
           </div>
 
@@ -204,7 +204,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
             <InfoIcon size={14} className="summary-banner-icon" />
             <div className="summary-banner-body">
               <p className="summary-banner-text">
-                {siteName(sourceUrl)} blocks our server, so here is a Gemini summary instead. To hear every word, please install the Voize extension. It reads the page right in your browser.
+                <strong>{siteName(sourceUrl)} blocks our server</strong>, so here is a Gemini summary instead. To hear every word, please install the Voize extension. It reads the page right in your browser.
               </p>
               <button type="button" className="summary-banner-btn" onClick={showExtensionInstall}>
                 Install the extension

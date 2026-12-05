@@ -9,7 +9,7 @@ export const Header: React.FC = () => {
         <span className="wordmark-text">voize.</span>
       </a>
       <a href="#extension-band" className="header-ext-link">
-        The Chrome extension <span aria-hidden="true">↗</span>
+        The Chrome extension <span aria-hidden="true">↓</span>
       </a>
     </header>
   );

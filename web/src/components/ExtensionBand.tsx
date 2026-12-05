@@ -42,7 +42,7 @@ export const ExtensionBand: React.FC = () => {
           >
             Get the Chrome extension <span aria-hidden="true">→</span>
           </a>
-          <span className="extension-caption">Safari-ready extension architecture</span>
+          <span className="extension-caption">Free download · about a minute to set up</span>
           {showHint && (
             <p className="extension-install-note" role="status">
               Unzip it, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the unzipped folder.

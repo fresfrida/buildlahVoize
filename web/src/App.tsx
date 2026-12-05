@@ -192,6 +192,7 @@ export const App: React.FC = () => {
     setErrorMessage(null);
     setNoticeMessage(null);
     setStatus("working");
+    document.querySelector(".player-section")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     setTitle(trimmed);
     setMode(null);
     setSentences([]);
@@ -404,6 +405,7 @@ export const App: React.FC = () => {
 
         <ControlsSection
           voices={voices}
+          mode={mode}
           detectedLanguage={detectedLanguage}
           targetLanguage={targetLanguage}
           onTargetLanguageChange={handleTargetLanguageChange}

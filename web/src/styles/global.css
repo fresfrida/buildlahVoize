@@ -569,10 +569,10 @@ select {
   background-color: var(--color-working-bg);
   border: 1px solid var(--color-working-border);
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: var(--space-12) var(--space-16);
   color: var(--color-working-text);
-  font-size: var(--font-12);
-  line-height: var(--line-tight);
+  font-size: var(--font-14);
+  line-height: var(--line-body);
 }
 
 .summary-banner-icon {
@@ -596,19 +596,19 @@ select {
 
 .summary-banner-btn {
   min-height: var(--tap-min);
-  padding: 0 14px;
+  padding: 0 var(--space-16);
   border-radius: var(--radius-12);
   border: 1.5px solid var(--color-brand);
-  background-color: var(--color-surface);
-  color: var(--color-brand);
-  font-size: var(--font-12);
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+  font-size: var(--font-14);
   font-weight: 600;
   cursor: pointer;
 }
 
 .summary-banner-btn:hover {
-  background-color: var(--color-brand);
-  color: var(--color-on-brand);
+  background-color: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
 }
 
 .player-notice {
