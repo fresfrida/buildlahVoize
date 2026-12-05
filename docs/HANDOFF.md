@@ -4,25 +4,26 @@
 
 ## What is live
 - Website + API: https://voize-361693071066.asia-southeast1.run.app (Cloud Run service `voize`,
-  region `asia-southeast1`, max 2 instances). Revision `voize-00006-wgc` at commit `7d07ae4`
-  as of 2026-12-05 afternoon. Check the current revision with
+  region `asia-southeast1`, max 2 instances). Revision `voize-00007-67t` at `main` commit `4cf9ea1`
+  (PR #1 and PR #2 merged), as of 2026-12-05 evening. Check the current revision with
   `gcloud run services describe voize --region asia-southeast1`.
 - Extension: download `/voize-extension.zip` from the site, unzip, `chrome://extensions` →
   Developer mode → Load unpacked.
 
 ## Code
-- Repo: https://github.com/fresfrida/buildlahVoize. Work branch `event/voize`; `main` changes only
-  through a pull request the Owner merges.
+- Repo: https://github.com/fresfrida/buildlahVoize. `main` is the released code; work on a
+  feature branch from `main` and open a pull request; `main` changes only when the Owner merges.
 - `voice/` keeps its own nested `.git` (remote `fresfrida/voice`, older history). From now on, commit
   extension changes in this repo.
 
 ## Last verified state
-- Branch `event/voize` at the latest commit; server, web and extension typecheck and build.
+- `main` at `4cf9ea1`: web and extension typecheck and build (Advisor, clean clone); the server built in the Cloud Run deploy.
+  Deployed from a clean clone of `main`; the live `/voize-extension.zip` is the brief 17 build.
 - Live tests on 2026-12-05: kompas.com shows the summary + banner and the install button works;
   the extension zip downloads as `application/zip`; Gemini voice reads run on one model.
 - No unit tests yet.
 
-## Extension (branch `fix/extension-popup`, brief 17, PR open, not merged or deployed)
+## Extension (brief 17, PR #2, merged and live)
 - Popup controls no longer rebuild on every progress tick: voice chips, language and "Translate to"
   work while reading (before: a slow tap on a Fun chip was lost; an open dropdown was closed).
 - Gemini voices work in the extension again: it now reads `audioBase64` from `/api/tts` (it read
@@ -33,8 +34,7 @@
   `PlayerState.sourceLanguage` holds it, `language` is the spoken language.
 - Not done: start speaking before the whole page is translated (brief 17 item 4 checkpoint; plan in
   `advisors-specific/brief-17-extension-popup-report.md`). On-device Kompas → English: ~27 s to first audio.
-- `web/public/voize-extension.zip` on this branch is rebuilt; the live site still serves the old zip
-  until the branch is merged and the site redeployed.
+- Tested in headless Chrome only; still to test in a real Chrome with the popup open.
 
 ## Known issues
 - Gemini 3.1-preview sometimes returns HTTP 200 with no audio for a sentence (seen with Gossip);

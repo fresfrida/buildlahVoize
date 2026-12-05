@@ -1,7 +1,7 @@
 # Kanban
 
 ## Doing
-- Merge `event/voize` into `main` for the hackathon submission (waits for the Owner's yes).
+- None.
 
 ## Backlog (next, in order)
 1. Visible, sticky voice fallback (DECISIONS D8): 3.1-preview → free browser voice, one notice, footer names the voice speaking.
