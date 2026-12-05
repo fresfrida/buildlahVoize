@@ -22,7 +22,28 @@
   the extension zip downloads as `application/zip`; Gemini voice reads run on one model.
 - No unit tests yet.
 
+## Extension (branch `fix/extension-popup`, brief 17, PR open, not merged or deployed)
+- Popup controls no longer rebuild on every progress tick: voice chips, language and "Translate to"
+  work while reading (before: a slow tap on a Fun chip was lost; an open dropdown was closed).
+- Gemini voices work in the extension again: it now reads `audioBase64` from `/api/tts` (it read
+  `audioContent`/`audio`, so every Fun and Natural voice failed with "TTS returned no audio").
+- No hover/focus prefetch on voice chips (saves Gemini TTS quota).
+- Picking another voice after a voice failed mid-read resumes the read from that sentence.
+- The language field keeps the page's language ("Bahasa Indonesia (detected)") when translating;
+  `PlayerState.sourceLanguage` holds it, `language` is the spoken language.
+- Not done: start speaking before the whole page is translated (brief 17 item 4 checkpoint; plan in
+  `advisors-specific/brief-17-extension-popup-report.md`). On-device Kompas → English: ~27 s to first audio.
+- `web/public/voize-extension.zip` on this branch is rebuilt; the live site still serves the old zip
+  until the branch is merged and the site redeployed.
+
 ## Known issues
+- Gemini 3.1-preview sometimes returns HTTP 200 with no audio for a sentence (seen with Gossip);
+  the server does not retry that case, so the read stops with "TTS synthesis failed".
+- Some 3.1-preview TTS calls take 13–15 s; a voice switch in the extension can then time out and
+  show "Couldn't switch voice. Try again." (seen once in 6 live switches).
+- The extension still synthesizes 3 chunks ahead (`CHUNKS_AHEAD = 3`, website uses 2), so starting a
+  Gemini read costs ~4 TTS calls against a ~10/min ceiling.
+- The extension's provider label still says "Gemini 2.5 Flash TTS" (`voice/src/ui/tokens.ts`).
 - kompas.com and similar sites block Cloud Run IPs → website plays a summary; the extension reads them in full.
 - JS-rendered pages (e.g. me.developers.google.com) also get a summary, and the banner wrongly says "blocks our server".
 - If Gemini TTS fails mid-read, the read stops with a message (no fallback yet; KANBAN backlog 1).
