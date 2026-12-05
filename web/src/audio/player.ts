@@ -395,7 +395,8 @@ export class VoizeAudioPlayer {
       } catch (err) {
         if (token !== this.runToken) return;
         this.isPlaying = false;
-        this.callbacks.onError(err instanceof Error ? err.message : "Audio synthesis failed");
+        console.error("[player] Gemini TTS failed:", err);
+        this.callbacks.onError("Gemini voice is busy right now. Pick Standard to keep listening.");
         return;
       }
 
