@@ -4,6 +4,8 @@
 - None.
 
 ## Backlog (next, in order)
+0. Find why Chrome still logs "The translation service count exceeded the limitation." once
+   (handled by the Gemini fallback; see HANDOFF known issues).
 1. Visible, sticky voice fallback (DECISIONS D8): 3.1-preview → free browser voice, one notice, footer names the voice speaking.
 2. Banner wording for pages that are JS-rendered, not blocked (e.g. me.developers.google.com currently says "blocks our server").
 3. Summaries in the page's own language (Kompas → Bahasa Indonesia), then let "Translate to" do the rest.
@@ -20,6 +22,9 @@
 - None.
 
 ## Done (2026-12-05)
+- Extension translation (briefs 19 + 19b, branch `fix/translator-limit`, PR open, not merged by the
+  Owner's rule): one on-device translator per page, no guessed warm-ups, Gemini in 2,000-char parts,
+  restart after a failed translation, no stale engine pill.
 - Extension popup (brief 17, PR open): controls usable while reading, Gemini voices fixed
   (`audioBase64`), hover prefetch removed, voice pick resumes a failed read, page language kept
   when translating. Streaming translation (start speaking sooner) moved to Backlog.

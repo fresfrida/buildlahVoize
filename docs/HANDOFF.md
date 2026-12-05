@@ -36,7 +36,19 @@
   `advisors-specific/brief-17-extension-popup-report.md`). On-device Kompas → English: ~27 s to first audio.
 - Tested in headless Chrome only; still to test in a real Chrome with the popup open.
 
+## Extension translation (briefs 19 + 19b, branch `fix/translator-limit`, PR open, NOT merged, NOT deployed)
+- Owner: do not merge into `main` during the event. Load it unpacked from that branch's `voice/dist`.
+- At most one on-device translator per page; warm-up only for the known page language → target.
+- Gemini translation goes to `/api/translate` in parts of at most 2,000 chars (the whole page in one
+  request hit the server's 12 s Gemini timeout → 502 → "Translation failed").
+- A read that failed restarts when "Translate to" changes; the engine pill is cleared while a
+  translation starts or fails, so it never names an old engine.
+- Live (headless Chrome, zaobao): 10/10 switches en/ms/ta/id read; Malay via Gemini 7.8–9.3 s.
+
 ## Known issues
+- Chrome itself still logs "The translation service count exceeded the limitation." once in the
+  popup (seen on the first switch to English, fresh profile, with zero translators held by the
+  popup). It is handled: Gemini translates and the pill says Gemini. Cause inside Chrome not found.
 - Gemini 3.1-preview sometimes returns HTTP 200 with no audio for a sentence (seen with Gossip);
   the server does not retry that case, so the read stops with "TTS synthesis failed".
 - Some 3.1-preview TTS calls take 13–15 s; a voice switch in the extension can then time out and
