@@ -24,8 +24,6 @@ export interface ViewHandlers {
   setMaster(enabled: boolean): void;
   setVoice(key: string): void;
   setSpeed(speed: Speed): void;
-  /** Hover or focus on a voice: a hint, sent at background priority. */
-  prefetchVoice(key: string): void;
 }
 
 export interface View {
@@ -36,6 +34,8 @@ const AUTO = "auto";
 
 export function createView(root: HTMLElement, handlers: ViewHandlers): View {
   let current: PlayerState | null = null;
+  /** The inputs the language, translate and voice controls were last set from. */
+  let controlsKey = "";
 
   const header = el("header", "player__header");
   const brand = el("div", "brand");
@@ -78,11 +78,7 @@ export function createView(root: HTMLElement, handlers: ViewHandlers): View {
     handlers.setTargetLanguage(value),
   );
 
-  const voices = createVoicePicker(
-    PLAYER_TEXT.voiceLabel,
-    (key) => handlers.setVoice(key),
-    (key) => handlers.prefetchVoice(key),
-  );
+  const voices = createVoicePicker(PLAYER_TEXT.voiceLabel, (key) => handlers.setVoice(key));
 
   const provider = el("p", "provider");
 
@@ -111,7 +107,7 @@ export function createView(root: HTMLElement, handlers: ViewHandlers): View {
       master.set(!off, off ? PLAYER_TEXT.switchOff : PLAYER_TEXT.switchOn);
 
       title.textContent = state.title || PLAYER_TEXT.untitledPage;
-      title.lang = state.language ?? "";
+      title.lang = pageLanguage(state) ?? "";
       host.textContent = state.hostname;
       host.hidden = !state.hostname;
 
@@ -124,13 +120,29 @@ export function createView(root: HTMLElement, handlers: ViewHandlers): View {
       const stoppable = working || playing || state.status === "paused";
       stop.set("stop", PLAYER_TEXT.stop, off || !stoppable);
 
-      language.set(
-        languageOptions(state),
-        state.languageChosenBy === "site" && state.language ? state.language : AUTO,
+      // Progress ticks arrive several times a second while reading; they must not touch these
+      // controls, or a tap or an open dropdown in progress would be lost.
+      const nextControlsKey = JSON.stringify([
+        pageLanguage(state),
+        state.languageChosenBy,
+        state.targetLanguage,
+        state.translationEngine,
+        state.voiceKey,
         off,
-      );
-      translate.set(translateOptions(state), state.targetLanguage ?? "original", state.translationEngine, off);
-      voices.set(state.voiceKey, off, switching, activeCatalog, state.retiredVoiceNotice);
+        switching,
+        state.retiredVoiceNotice,
+        activeCatalog.map((voice) => `${voice.key}:${voice.label}:${voice.group}`),
+      ]);
+      if (nextControlsKey !== controlsKey) {
+        controlsKey = nextControlsKey;
+        language.set(
+          languageOptions(state),
+          state.languageChosenBy === "site" && pageLanguage(state) ? pageLanguage(state)! : AUTO,
+          off,
+        );
+        translate.set(translateOptions(state), state.targetLanguage ?? "original", state.translationEngine, off);
+        voices.set(state.voiceKey, off, switching, activeCatalog, state.retiredVoiceNotice);
+      }
       speed.set(state.speed, off);
       provider.textContent = providerLine(state);
       root.dataset.status = state.status;
@@ -199,17 +211,23 @@ function progressOf(state: PlayerState): number | null {
   }
 }
 
+/** The page's own language for the language field; the spoken language may be a translation. */
+function pageLanguage(state: PlayerState): SupportedLanguage | null {
+  return state.sourceLanguage !== undefined ? state.sourceLanguage : state.language;
+}
+
 function languageOptions(state: PlayerState): SelectOption[] {
-  const detected = state.languageChosenBy === "detected" && state.language;
+  const source = pageLanguage(state);
+  const detected = state.languageChosenBy === "detected" && source;
   const autoLabel = detected
-    ? `${getLanguageInfo(state.language!).label} ${PLAYER_TEXT.detectedSuffix}`
+    ? `${getLanguageInfo(source!).label} ${PLAYER_TEXT.detectedSuffix}`
     : PLAYER_TEXT.autoLanguage;
   const options: SelectOption[] = [
     { value: AUTO, label: autoLabel },
     ...Object.values(LANGUAGES).map((lang) => ({ value: lang.code, label: lang.label })),
   ];
-  if (state.language && !Object.hasOwn(LANGUAGES, state.language)) {
-    const extra = getLanguageInfo(state.language);
+  if (source && !Object.hasOwn(LANGUAGES, source)) {
+    const extra = getLanguageInfo(source);
     options.push({ value: extra.code, label: extra.label });
   }
   return options;

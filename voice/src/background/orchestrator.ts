@@ -73,6 +73,7 @@ export function cancelPendingPopupTranslation(tabId: number): void {
 let beforeSwitch: {
   voiceId: string;
   language: SupportedLanguage;
+  sourceLanguage: PlayerState["sourceLanguage"];
   languageChosenBy: PlayerState["languageChosenBy"];
   languageBySite: Record<string, SupportedLanguage>;
 } | null = null;
@@ -116,8 +117,6 @@ export async function handleCommand(command: PlayerCommand): Promise<void> {
       return setVoice(command.tabId, command.voiceKey);
     case "setSpeed":
       return setSpeed(command.tabId, command.speed);
-    case "prefetchVoice":
-      return prefetchVoice(command.tabId, command.voiceKey);
     case "translateResult": {
       const entry = pendingPopupTranslations.get(command.requestId);
       if (entry) {
@@ -199,6 +198,7 @@ async function startRead(tabId: number): Promise<void> {
       status: "translating",
       mode: "full",
       language: sourceLanguage,
+      sourceLanguage,
       languageChosenBy,
       targetLanguage,
       progress: null,
@@ -220,6 +220,7 @@ async function startRead(tabId: number): Promise<void> {
     mode: "full",
     summaryReason: undefined,
     language: spokenLanguage,
+    sourceLanguage,
     languageChosenBy,
     targetLanguage: settings.targetLanguage,
     translationEngine,
@@ -287,6 +288,7 @@ async function startSummaryRead(
         mode: "summary",
         summaryReason: summaryResult.summaryReason,
         language: summaryResult.language,
+        sourceLanguage: summaryResult.language,
         targetLanguage,
         progress: null,
       });
@@ -311,6 +313,7 @@ async function startSummaryRead(
       mode: "summary",
       summaryReason: summaryResult.summaryReason,
       language: spokenLanguage,
+      sourceLanguage: summaryResult.language,
       languageChosenBy: "detected",
       targetLanguage,
       translationEngine,
@@ -566,12 +569,17 @@ async function setVoice(tabId: number, voiceKey: string): Promise<void> {
       await commit({ ...getState(), pendingVoice: chosen.key, retiredVoiceNotice: undefined, notice: undefined });
       return;
     }
-    await commit({ ...state, status: "working", retiredVoiceNotice: undefined, progress: state.progress });
+    await commit({ ...state, status: "working", retiredVoiceNotice: undefined, notice: undefined, progress: state.progress });
     return speakFromCurrentSentence({});
   }
   if (state.status === "working" || state.status === "translating") return startRead(tabId);
   // The computer had no voice for this language: the newly picked voice reads the page.
   if (state.status === "error" && state.error?.kind === "noFreeVoice") return startRead(tabId);
+  // The voice failed mid-read: the newly picked voice goes on from the sentence it stopped at.
+  if (state.status === "error" && state.error?.kind === "speechFailed" && getReading()) {
+    await commit({ ...state, status: "working", error: undefined, retiredVoiceNotice: undefined });
+    return speakFromCurrentSentence({});
+  }
   await commit({ ...state, retiredVoiceNotice: undefined });
 }
 
@@ -583,6 +591,7 @@ function rememberBeforeSwitch(voiceId: string, languageBySite: Record<string, Su
   beforeSwitch = {
     voiceId,
     language: reading.language,
+    sourceLanguage: state.sourceLanguage,
     languageChosenBy: state.languageChosenBy,
     languageBySite: { ...languageBySite },
   };
@@ -609,23 +618,12 @@ function settleSwitch(gen: number): (outcome: SwitchOutcome) => void {
         ...getState(),
         pendingVoice: undefined,
         notice: "switchFailed",
-        ...(before ? { language: before.language, languageChosenBy: before.languageChosenBy } : {}),
+        ...(before
+          ? { language: before.language, sourceLanguage: before.sourceLanguage, languageChosenBy: before.languageChosenBy }
+          : {}),
       });
     })();
   };
-}
-
-/**
- * Hover or focus on a voice chip while reading: synthesize the next part in that voice early,
- * only within the provider that is playing (hovering a paid voice during a free read costs nothing).
- */
-async function prefetchVoice(tabId: number, voiceKey: string): Promise<void> {
-  const state = getState();
-  const reading = getReading();
-  if (state.tabId !== tabId || state.status !== "playing" || !reading || !utteranceAlive) return;
-  const hovered = voiceByKey(voiceKey);
-  if (providerFor(hovered) !== active) return;
-  active.prefetch(hovered, reading.language);
 }
 
 async function stop(tabId: number): Promise<void> {
@@ -681,16 +679,16 @@ async function setLanguage(tabId: number, language: SupportedLanguage | "auto"):
     const chosenVoice = voiceByKey((await getSettings()).voiceId);
     if (utteranceAlive && providerFor(chosenVoice) === active && active.switchVoice(chosenVoice, language, settleSwitch(generation))) {
       setReading({ ...reading, language });
-      await commit({ ...getState(), language, languageChosenBy: "site", pendingVoice: chosenVoice.key, notice: undefined });
+      await commit({ ...getState(), language, sourceLanguage: language, languageChosenBy: "site", pendingVoice: chosenVoice.key, notice: undefined });
       return;
     }
-    await commit({ ...state, status: "working", language, languageChosenBy: "site" });
+    await commit({ ...state, status: "working", language, sourceLanguage: language, languageChosenBy: "site" });
     return speakFromCurrentSentence({ language });
   }
   if (["working", "translating", "playing", "paused"].includes(state.status)) return startRead(tabId);
   const chosen = language === "auto" ? null : language;
   const shown = chosen ?? (state.languageChosenBy === "detected" ? state.language : null);
-  await commit({ ...state, language: shown, languageChosenBy: chosen ? "site" : "detected" });
+  await commit({ ...state, language: shown, sourceLanguage: shown, languageChosenBy: chosen ? "site" : "detected" });
 }
 
 /** Sets the target listening language; if actively reading/paused, translates & restarts from current paragraph. */
@@ -722,6 +720,7 @@ async function setTargetLanguage(tabId: number, targetLanguage: TargetLanguage):
     await commit({
       ...getState(),
       language: reading.originalLanguage,
+      sourceLanguage: reading.originalLanguage,
       targetLanguage,
       translationEngine: undefined,
       progress: nextText.length > 0 ? offset / nextText.length : 0,
@@ -740,6 +739,7 @@ async function setTargetLanguage(tabId: number, targetLanguage: TargetLanguage):
   await commit({
     ...getState(),
     status: "translating",
+    sourceLanguage: reading.originalLanguage,
     targetLanguage,
     progress: null,
   });
@@ -759,6 +759,7 @@ async function setTargetLanguage(tabId: number, targetLanguage: TargetLanguage):
     await commit({
       ...getState(),
       language: translated.language,
+      sourceLanguage: reading.originalLanguage,
       targetLanguage,
       translationEngine: translated.engine,
       progress: translated.text.length > 0 ? offset / translated.text.length : 0,
@@ -822,6 +823,7 @@ async function idleStateFor(tabId: number): Promise<PlayerState> {
     title: title || (sameTab ? state.title : ""),
     hostname: hostname || (sameTab ? state.hostname : ""),
     language: siteChoice ?? null,
+    sourceLanguage: siteChoice ?? null,
     languageChosenBy: siteChoice ? "site" : "detected",
     targetLanguage: settings.targetLanguage,
   };

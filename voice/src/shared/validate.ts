@@ -49,8 +49,7 @@ export function parsePlayerCommand(raw: unknown): PlayerCommand | null {
     case "setMaster":
       return typeof raw.enabled === "boolean" ? { type: "setMaster", tabId, enabled: raw.enabled } : null;
     case "setVoice":
-    case "prefetchVoice":
-      return isVoiceKey(raw.voiceKey) ? { type: raw.type, tabId, voiceKey: raw.voiceKey } : null;
+      return isVoiceKey(raw.voiceKey) ? { type: "setVoice", tabId, voiceKey: raw.voiceKey } : null;
     case "setSpeed":
       return isSpeed(raw.speed) ? { type: "setSpeed", tabId, speed: raw.speed } : null;
     default:

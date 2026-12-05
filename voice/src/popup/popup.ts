@@ -35,7 +35,7 @@ async function main(): Promise<void> {
   const view = createView(root, {
     play: () => {
       const target = latestState?.targetLanguage;
-      const source = latestState?.language;
+      const source = latestState?.sourceLanguage ?? latestState?.language;
       if (target && target !== "original") {
         if (source && source !== target && isValidLanguageCode(source)) {
           void warmupOnDeviceTranslator(source, target);
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
     setLanguage: (language) => send({ type: "setLanguage", tabId, language }),
     setTargetLanguage: (targetLanguage) => {
       if (targetLanguage !== "original") {
-        const source = latestState?.language ?? (targetLanguage === "en" ? "zh" : "en");
+        const source = latestState?.sourceLanguage ?? latestState?.language ?? (targetLanguage === "en" ? "zh" : "en");
         void warmupOnDeviceTranslator(source, targetLanguage);
       }
       send({ type: "setTargetLanguage", tabId, targetLanguage });
@@ -58,7 +58,6 @@ async function main(): Promise<void> {
     setMaster: (enabled) => send({ type: "setMaster", tabId, enabled }),
     setVoice: (voiceKey) => send({ type: "setVoice", tabId, voiceKey }),
     setSpeed: (speed) => send({ type: "setSpeed", tabId, speed }),
-    prefetchVoice: (voiceKey) => inBackground(() => send({ type: "prefetchVoice", tabId, voiceKey })),
   });
 
   function renderWithCatalog(state: PlayerState): void {
@@ -125,13 +124,6 @@ async function main(): Promise<void> {
   void refreshVoiceCatalog().then(() => {
     if (latestState) renderWithCatalog(latestState);
   });
-}
-
-/** Runs a hint at background priority (Scheduler API where available), so taps always go first. */
-function inBackground(task: () => void): void {
-  const scheduler = (globalThis as { scheduler?: { postTask?: (cb: () => void, options: { priority: string }) => Promise<unknown> } }).scheduler;
-  if (scheduler?.postTask) void scheduler.postTask(task, { priority: "background" });
-  else setTimeout(task, 0);
 }
 
 void main();

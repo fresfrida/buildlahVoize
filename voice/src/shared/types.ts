@@ -73,7 +73,10 @@ export interface PlayerState {
   status: PlayerStatus;
   title: string;
   hostname: string;
+  /** The language being spoken (the translation's language when translating). */
   language: SupportedLanguage | null;
+  /** The page's own language (detected or chosen for the site); stays put when translating. */
+  sourceLanguage?: SupportedLanguage | null;
   languageChosenBy: "detected" | "site";
   targetLanguage: TargetLanguage;
   translationEngine?: TranslationEngine;
@@ -106,7 +109,6 @@ export type PlayerCommand =
   | { type: "setMaster"; tabId: number; enabled: boolean }
   | { type: "setVoice"; tabId: number; voiceKey: string }
   | { type: "setSpeed"; tabId: number; speed: Speed }
-  | { type: "prefetchVoice"; tabId: number; voiceKey: string }
   | {
       type: "translateResult";
       tabId: number;
