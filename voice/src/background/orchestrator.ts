@@ -575,6 +575,11 @@ async function setVoice(tabId: number, voiceKey: string): Promise<void> {
   if (state.status === "working" || state.status === "translating") return startRead(tabId);
   // The computer had no voice for this language: the newly picked voice reads the page.
   if (state.status === "error" && state.error?.kind === "noFreeVoice") return startRead(tabId);
+  // The voice failed mid-read: the newly picked voice goes on from the sentence it stopped at.
+  if (state.status === "error" && state.error?.kind === "speechFailed" && getReading()) {
+    await commit({ ...state, status: "working", error: undefined, retiredVoiceNotice: undefined });
+    return speakFromCurrentSentence({});
+  }
   await commit({ ...state, retiredVoiceNotice: undefined });
 }
 
