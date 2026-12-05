@@ -569,7 +569,7 @@ async function setVoice(tabId: number, voiceKey: string): Promise<void> {
       await commit({ ...getState(), pendingVoice: chosen.key, retiredVoiceNotice: undefined, notice: undefined });
       return;
     }
-    await commit({ ...state, status: "working", retiredVoiceNotice: undefined, progress: state.progress });
+    await commit({ ...state, status: "working", retiredVoiceNotice: undefined, notice: undefined, progress: state.progress });
     return speakFromCurrentSentence({});
   }
   if (state.status === "working" || state.status === "translating") return startRead(tabId);
