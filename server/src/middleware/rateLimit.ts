@@ -7,10 +7,15 @@ interface Bucket {
 
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 60;
+const GLOBAL_MAX_REQUESTS = 300;
 const MAX_BUCKETS = 5000;
+
+const TOO_MANY_REQUESTS = { error: "Too many requests. Please wait a moment and try again." };
 
 export function createRateLimiter() {
   const buckets = new Map<string, Bucket>();
+  // One counter across all callers on this instance, so many IPs together cannot exceed it.
+  const global: Bucket = { count: 0, resetAt: 0 };
 
   const timer = setInterval(() => {
     const now = Date.now();
@@ -26,8 +31,20 @@ export function createRateLimiter() {
       return;
     }
 
-    const ip = req.ip || req.socket.remoteAddress || "unknown";
     const now = Date.now();
+    if (global.resetAt <= now) {
+      global.count = 0;
+      global.resetAt = now + WINDOW_MS;
+    }
+    if (global.count >= GLOBAL_MAX_REQUESTS) {
+      const retryAfterSec = Math.max(1, Math.ceil((global.resetAt - now) / 1000));
+      res.setHeader("Retry-After", String(retryAfterSec));
+      res.status(429).json(TOO_MANY_REQUESTS);
+      return;
+    }
+    global.count += 1;
+
+    const ip = req.ip || req.socket.remoteAddress || "unknown";
     const existing = buckets.get(ip);
 
     if (!existing || existing.resetAt <= now) {
@@ -43,7 +60,7 @@ export function createRateLimiter() {
     if (existing.count >= MAX_REQUESTS) {
       const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
       res.setHeader("Retry-After", String(retryAfterSec));
-      res.status(429).json({ error: "Too many requests. Please wait a moment and try again." });
+      res.status(429).json(TOO_MANY_REQUESTS);
       return;
     }
 

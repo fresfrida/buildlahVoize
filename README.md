@@ -79,7 +79,8 @@ gcloud run deploy voize \
   --region asia-southeast1 \
   --project gdp-event-6c2kax \
   --allow-unauthenticated \
-  --min-instances 0
+  --min-instances 0 \
+  --max-instances 2
 
 # Tear down Cloud Run service when finished
 ./infra/teardown.sh

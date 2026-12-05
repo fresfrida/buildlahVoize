@@ -49,15 +49,20 @@ function extractResponseText(data: GeminiGenerateResponse): string {
     .trim();
 }
 
+// Caps on Gemini output so one request cannot run up a large bill.
+const SUMMARY_MAX_OUTPUT_TOKENS = 1024;
+const TRANSLATION_MAX_OUTPUT_TOKENS = 8192;
+
 async function callGeminiText(
   prompt: string,
-  options: { useSearch?: boolean; temperature?: number; timeoutMs?: number } = {}
+  options: { useSearch?: boolean; temperature?: number; timeoutMs?: number; maxOutputTokens?: number } = {}
 ): Promise<string> {
   const headers = await getVertexHeaders();
   const body: Record<string, unknown> = {
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: options.temperature ?? 0.2,
+      maxOutputTokens: options.maxOutputTokens ?? SUMMARY_MAX_OUTPUT_TOKENS,
       thinkingConfig: { thinkingBudget: 0 },
     },
   };
@@ -103,7 +108,10 @@ export class GeminiAiProvider implements AiProvider {
       text,
     ].join("\n");
 
-    return await callGeminiText(prompt, { temperature: 0.1 });
+    return await callGeminiText(prompt, {
+      temperature: 0.1,
+      maxOutputTokens: TRANSLATION_MAX_OUTPUT_TOKENS,
+    });
   }
 
   async summarizeForListening({
@@ -147,12 +155,14 @@ export class GeminiAiProvider implements AiProvider {
           text = await callGeminiText(prompt, {
             useSearch: true,
             temperature: 0.3,
+            maxOutputTokens: SUMMARY_MAX_OUTPUT_TOKENS,
             timeoutMs: 6_000,
           });
         } catch {
           text = await callGeminiText(prompt, {
             useSearch: false,
             temperature: 0.3,
+            maxOutputTokens: SUMMARY_MAX_OUTPUT_TOKENS,
             timeoutMs: 12_000,
           });
         }
@@ -160,6 +170,7 @@ export class GeminiAiProvider implements AiProvider {
         text = await callGeminiText(prompt, {
           useSearch: false,
           temperature: 0.3,
+          maxOutputTokens: SUMMARY_MAX_OUTPUT_TOKENS,
           timeoutMs: 12_000,
         });
       }
