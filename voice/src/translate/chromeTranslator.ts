@@ -4,6 +4,7 @@ import type { TranslateProvider, TranslateRequest, TranslateResult } from "./pro
 
 interface ChromeTranslatorInstance {
   translate(input: string): Promise<string>;
+  destroy?(): void;
 }
 
 interface ChromeTranslatorApi {
@@ -14,7 +15,10 @@ interface ChromeTranslatorApi {
 const MAX_TRANSLATE_CHUNK = 3000;
 const SENTENCE_SPLIT = /(?<=[。！？.!?])\s+/;
 const AVAILABLE_STATES = new Set(["available", "downloadable", "downloading", "readily", "after-download"]);
+// Chrome caps how many on-device translators may be alive ("The translation service count exceeded
+// the limitation."). Keep at most one per page: a new pair destroys the previous translator first.
 const translatorCache = new Map<string, Promise<ChromeTranslatorInstance>>();
+const LIMIT_ERROR = /count exceeded|limitation/i;
 
 function getApi(): ChromeTranslatorApi | null {
   const scope = globalThis as unknown as { Translator?: ChromeTranslatorApi };
@@ -27,6 +31,31 @@ function isPairSupportedOnDevice(source: SupportedLanguage, target: SupportedLan
   return source !== target;
 }
 
+function destroyTranslators(exceptKey?: string): void {
+  for (const [key, pending] of translatorCache) {
+    if (key === exceptKey) continue;
+    translatorCache.delete(key);
+    pending.then((t) => t.destroy?.()).catch(() => {});
+  }
+}
+
+async function createTranslator(
+  api: ChromeTranslatorApi,
+  source: SupportedLanguage,
+  target: SupportedLanguage,
+): Promise<ChromeTranslatorInstance> {
+  const options = { sourceLanguage: source, targetLanguage: target };
+  try {
+    return await api.create(options);
+  } catch (err) {
+    if (!LIMIT_ERROR.test(err instanceof Error ? err.message : String(err))) throw err;
+    // Still over the limit: free everything this page holds and try once more, then let the caller
+    // fall back to Gemini.
+    destroyTranslators(`${source}->${target}`);
+    return api.create(options);
+  }
+}
+
 async function getOrCreateTranslator(
   api: ChromeTranslatorApi,
   source: SupportedLanguage,
@@ -35,8 +64,9 @@ async function getOrCreateTranslator(
   const key = `${source}->${target}`;
   let pending = translatorCache.get(key);
   if (!pending) {
-    pending = api.create({ sourceLanguage: source, targetLanguage: target }).catch((err) => {
-      translatorCache.delete(key);
+    destroyTranslators();
+    pending = createTranslator(api, source, target).catch((err) => {
+      if (translatorCache.get(key) === pending) translatorCache.delete(key);
       throw err;
     });
     translatorCache.set(key, pending);
