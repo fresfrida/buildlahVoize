@@ -1,5 +1,6 @@
 import type { VoiceEntry, VoiceGroup } from "../../config/voices";
 import { PLAYER_TEXT } from "../../ui/tokens";
+import { syncSelect } from "./language-select";
 
 export interface VoicePicker {
   el: HTMLElement;
@@ -94,6 +95,11 @@ export function createVoicePicker(
     tabButtons.get(nextGroup)?.focus();
   });
 
+  /** What the panel was built for; the chips/select are rebuilt only when this changes. */
+  let builtFor = "";
+  let pillButtons: HTMLButtonElement[] = [];
+  let voiceSelect: HTMLSelectElement | null = null;
+
   function renderCurrent(): void {
     if (!lastSnapshot) return;
     const { selectedKey, disabled, busyKey, voices, retiredNotice } = lastSnapshot;
@@ -101,36 +107,40 @@ export function createVoicePicker(
 
     for (const [group, btn] of tabButtons) {
       const isSelected = group === activeTab;
-      btn.setAttribute("aria-selected", String(isSelected));
-      btn.tabIndex = isSelected ? 0 : -1;
-      btn.disabled = disabled;
+      setAttr(btn, "aria-selected", String(isSelected));
+      if (btn.tabIndex !== (isSelected ? 0 : -1)) btn.tabIndex = isSelected ? 0 : -1;
+      if (btn.disabled !== disabled) btn.disabled = disabled;
     }
 
     const groupVoices = voices.filter((v) => v.group === activeTab);
-    if (groupVoices.length > SELECT_THRESHOLD) {
-      renderSelect(groupVoices, selectedKey, disabled);
-    } else {
-      renderPills(groupVoices, selectedKey, disabled, busyKey);
+    const signature = `${activeTab}|${groupVoices.map((v) => `${v.key}:${v.label}`).join(",")}`;
+    if (signature !== builtFor) {
+      builtFor = signature;
+      if (groupVoices.length > SELECT_THRESHOLD) buildSelect();
+      else buildPills(groupVoices);
     }
 
-    if (retiredNotice) {
-      tagline.textContent = retiredNotice;
-      tagline.title = retiredNotice;
-    } else if (selectedVoice) {
-      tagline.textContent = selectedVoice.tagline;
-      tagline.title = selectedVoice.tagline;
+    if (voiceSelect) {
+      syncSelect(
+        voiceSelect,
+        groupVoices.map((v) => ({ value: v.key, label: v.label })),
+        groupVoices.some((v) => v.key === selectedKey) ? selectedKey : (groupVoices[0]?.key ?? ""),
+        disabled,
+      );
     } else {
-      tagline.textContent = "";
-      tagline.removeAttribute("title");
+      updatePills(selectedKey, disabled, busyKey);
+    }
+
+    const taglineText = retiredNotice || selectedVoice?.tagline || "";
+    if (tagline.textContent !== taglineText) {
+      tagline.textContent = taglineText;
+      if (taglineText) tagline.title = taglineText;
+      else tagline.removeAttribute("title");
     }
   }
 
-  function renderPills(
-    groupVoices: readonly VoiceEntry[],
-    selectedKey: string,
-    disabled: boolean,
-    busyKey: string | null,
-  ): void {
+  /** Builds the chips for one tab. Later renders only update their attributes (updatePills). */
+  function buildPills(groupVoices: readonly VoiceEntry[]): void {
     const pillsWrap = document.createElement("div");
     pillsWrap.className = "voice-picker__pills";
     pillsWrap.setAttribute("role", "radiogroup");
@@ -145,12 +155,6 @@ export function createVoicePicker(
       btn.dataset.key = voice.key;
       btn.textContent = voice.label;
       btn.title = voice.tagline;
-
-      const isSelected = voice.key === selectedKey;
-      btn.setAttribute("aria-checked", String(isSelected));
-      btn.setAttribute("aria-busy", String(voice.key === busyKey));
-      btn.tabIndex = isSelected || (!groupVoices.some((v) => v.key === selectedKey) && buttons.length === 0) ? 0 : -1;
-      btn.disabled = disabled;
 
       btn.addEventListener("click", () => onSelect(voice.key));
       let hover: ReturnType<typeof setTimeout> | undefined;
@@ -174,24 +178,31 @@ export function createVoicePicker(
       onSelect(next.dataset.key!);
     });
 
+    pillButtons = buttons;
+    voiceSelect = null;
     panel.replaceChildren(pillsWrap);
   }
 
-  function renderSelect(groupVoices: readonly VoiceEntry[], selectedKey: string, disabled: boolean): void {
+  function updatePills(selectedKey: string, disabled: boolean, busyKey: string | null): void {
+    const anySelected = pillButtons.some((btn) => btn.dataset.key === selectedKey);
+    pillButtons.forEach((btn, index) => {
+      const isSelected = btn.dataset.key === selectedKey;
+      setAttr(btn, "aria-checked", String(isSelected));
+      setAttr(btn, "aria-busy", String(btn.dataset.key === busyKey));
+      const tabIndex = isSelected || (!anySelected && index === 0) ? 0 : -1;
+      if (btn.tabIndex !== tabIndex) btn.tabIndex = tabIndex;
+      if (btn.disabled !== disabled) btn.disabled = disabled;
+    });
+  }
+
+  /** Builds an empty select for a large tab; syncSelect fills and updates it. */
+  function buildSelect(): void {
     const select = document.createElement("select");
     select.className = "field__select";
     select.setAttribute("aria-label", PLAYER_TEXT.voiceGroups[activeTab]);
-    for (const voice of groupVoices) {
-      const opt = document.createElement("option");
-      opt.value = voice.key;
-      opt.textContent = voice.label;
-      select.append(opt);
-    }
-    if (groupVoices.some((v) => v.key === selectedKey)) {
-      select.value = selectedKey;
-    }
-    select.disabled = disabled;
     select.addEventListener("change", () => onSelect(select.value));
+    pillButtons = [];
+    voiceSelect = select;
     panel.replaceChildren(select);
   }
 
@@ -208,4 +219,8 @@ export function createVoicePicker(
       renderCurrent();
     },
   };
+}
+
+function setAttr(element: Element, name: string, value: string): void {
+  if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 }

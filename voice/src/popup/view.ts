@@ -36,6 +36,8 @@ const AUTO = "auto";
 
 export function createView(root: HTMLElement, handlers: ViewHandlers): View {
   let current: PlayerState | null = null;
+  /** The inputs the language, translate and voice controls were last set from. */
+  let controlsKey = "";
 
   const header = el("header", "player__header");
   const brand = el("div", "brand");
@@ -124,13 +126,29 @@ export function createView(root: HTMLElement, handlers: ViewHandlers): View {
       const stoppable = working || playing || state.status === "paused";
       stop.set("stop", PLAYER_TEXT.stop, off || !stoppable);
 
-      language.set(
-        languageOptions(state),
-        state.languageChosenBy === "site" && state.language ? state.language : AUTO,
+      // Progress ticks arrive several times a second while reading; they must not touch these
+      // controls, or a tap or an open dropdown in progress would be lost.
+      const nextControlsKey = JSON.stringify([
+        state.language,
+        state.languageChosenBy,
+        state.targetLanguage,
+        state.translationEngine,
+        state.voiceKey,
         off,
-      );
-      translate.set(translateOptions(state), state.targetLanguage ?? "original", state.translationEngine, off);
-      voices.set(state.voiceKey, off, switching, activeCatalog, state.retiredVoiceNotice);
+        switching,
+        state.retiredVoiceNotice,
+        activeCatalog.map((voice) => `${voice.key}:${voice.label}:${voice.group}`),
+      ]);
+      if (nextControlsKey !== controlsKey) {
+        controlsKey = nextControlsKey;
+        language.set(
+          languageOptions(state),
+          state.languageChosenBy === "site" && state.language ? state.language : AUTO,
+          off,
+        );
+        translate.set(translateOptions(state), state.targetLanguage ?? "original", state.translationEngine, off);
+        voices.set(state.voiceKey, off, switching, activeCatalog, state.retiredVoiceNotice);
+      }
       speed.set(state.speed, off);
       provider.textContent = providerLine(state);
       root.dataset.status = state.status;

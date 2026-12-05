@@ -1,6 +1,6 @@
 import type { TargetLanguage, TranslationEngine } from "../../shared/types";
 import { PLAYER_TEXT } from "../../ui/tokens";
-import type { SelectOption } from "./language-select";
+import { syncSelect, type SelectOption } from "./language-select";
 
 export interface TranslateSelect {
   el: HTMLElement;
@@ -47,16 +47,7 @@ export function createTranslateSelect(
   return {
     el,
     set(options, value, engine, disabled) {
-      select.replaceChildren(
-        ...options.map((option) => {
-          const optionEl = document.createElement("option");
-          optionEl.value = option.value;
-          optionEl.textContent = option.label;
-          return optionEl;
-        }),
-      );
-      select.value = value;
-      select.disabled = disabled;
+      syncSelect(select, options, value, disabled);
 
       if (value === "original") {
         pill.textContent = PLAYER_TEXT.enginePills.original;
