@@ -337,8 +337,8 @@ export class VoizeAudioPlayer {
   }
 
   private prefetchUpcoming(fromIndex: number, voiceKey: VoiceKey, language: SupportedLanguage): void {
-    // Prefetch 3 chunks ahead immediately in parallel
-    for (let offset = 1; offset <= 3; offset++) {
+    // Prefetch 2 chunks ahead in parallel (keeps TTS calls under the rate limit)
+    for (let offset = 1; offset <= 2; offset++) {
       const nextIdx = fromIndex + offset;
       if (nextIdx < this.sentences.length) {
         void this.fetchChunkAudioUrl(nextIdx, voiceKey, language).catch(() => {});
@@ -385,7 +385,7 @@ export class VoizeAudioPlayer {
       const activeLang = this.language;
       this.callbacks.onSentenceChange(idx);
 
-      // Start chunk i AND prefetch chunks i+1, i+2, i+3 immediately in parallel
+      // Start chunk i AND prefetch chunks i+1, i+2 immediately in parallel
       const currentPromise = this.fetchChunkAudioUrl(idx, activeVoice, activeLang);
       this.prefetchUpcoming(idx, activeVoice, activeLang);
 
