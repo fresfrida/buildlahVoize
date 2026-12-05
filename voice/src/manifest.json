@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Voize",
+  "version": "0.1.0",
+  "description": "Reads any page aloud — in its own language or translated.",
+  "action": {
+    "default_title": "Voize: open the player to read this page aloud",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    },
+    "default_popup": "popup/popup.html"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tts",
+    "offscreen"
+  ],
+  "commands": {
+    "toggle-playback": {
+      "suggested_key": {
+        "default": "Alt+Shift+V",
+        "mac": "Alt+Shift+V"
+      },
+      "description": "Play or pause reading this page"
+    }
+  },
+  "host_permissions": [
+    "https://voize-361693071066.asia-southeast1.run.app/*",
+    "http://localhost:8080/*"
+  ]
+}

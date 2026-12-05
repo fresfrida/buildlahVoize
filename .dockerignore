@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/.env*
+**/.git
+voice
+voice-demo
+Advisor
+advisors-specific
+prompts
+tests

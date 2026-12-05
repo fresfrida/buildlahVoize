@@ -1,0 +1,33 @@
+{
+  "name": "voize",
+  "version": "0.1.0",
+  "description": "Browser extension that reads any page aloud — in its own language or translated",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fresfrida/voice.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/fresfrida/voice/issues"
+  },
+  "homepage": "https://github.com/fresfrida/voice#readme",
+  "devDependencies": {
+    "@types/chrome": "^0.3.9",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^25.19.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@mozilla/readability": "^0.6.0"
+  },
+  "private": true
+}

@@ -1,0 +1,87 @@
+/* Unified Voize design tokens (voize-uiux-spec.md §1). Nothing outside this file hardcodes a value. */
+:root {
+  /* Surfaces & Ink */
+  --color-bg-paper: #FAF8F4;      /* Website warm off-white page background */
+  --color-surface: #FFFFFF;       /* Popup canvas, website cards & inputs */
+  --color-sunken: #F2F0EC;        /* Progress track, switch-off track, hover chip */
+  --color-border: #D8D4CD;        /* Input outlines, chip borders */
+  --color-border-subtle: #E5E2DC; /* Hairline card dividers */
+  --color-text: #1C1B19;          /* Primary warm charcoal text */
+  --color-muted: #6B665E;         /* Secondary text, hosts, captions */
+
+  /* Brand & Semantic Accents */
+  --color-brand: #1B4D3E;         /* Deep forest teal: primary CTA, active speed, focus ring */
+  --color-brand-hover: #153D31;   /* Hover/pressed primary CTA */
+  --color-brand-soft: #E7F0EC;    /* Selected voice chip bg, subtle free badge */
+  --color-on-brand: #FFFFFF;      /* Text/icons on --color-brand */
+
+  --color-speaking: #0F766E;      /* Active speaking teal: progress fill, badge */
+  --color-working: #B45309;       /* Amber: working, translating, summary notice icon */
+  --color-working-bg: #FDF6E9;    /* Calm warm amber-cream tint for Summary Mode banner */
+  --color-working-border: #E9D5B0;/* Soft amber hairline for Summary Mode banner */
+  --color-working-text: #78350F;  /* High-contrast summary banner text */
+  --color-danger: #B42318;        /* Error red */
+  --color-danger-bg: #FEF2F2;     /* Error banner tint */
+
+  /* Typography */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-11: 11px;
+  --font-12: 12px;
+  --font-14: 14px;
+  --font-16: 16px;
+  --font-20: 20px;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --line-tight: 1.35;
+  --line-body: 1.5;
+  --line-reader: 1.7;
+
+  /* Spacing & Radius */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-full: 999px;
+
+  /* Controls & Accessibility */
+  --popup-width: 360px;
+  --tap-min: 44px;                /* Minimum height/width for all interactive targets */
+  --button-primary: 56px;         /* Popup Play/Pause primary circle */
+  --focus-ring: 2px solid #1B4D3E;
+  --focus-offset: 2px;
+  --focus-offset-inset: -2px;
+  --disabled-opacity: 0.4;
+  --motion-fast: 120ms;
+  --motion-slow: 1.2s;
+  --spinner-size: 10px;
+  --spinner-stroke: 2px;
+
+  /* Structural dimensions */
+  --icon-14: 14px;
+  --icon-16: 16px;
+  --icon-20: 20px;
+  --icon-24: 24px;
+  --track-height: 4px;
+  --switch-width: 36px;
+  --switch-height: 20px;
+  --switch-knob: 16px;
+  --border-width: 1px;
+  --border-selected-width: 1.5px;
+  --status-height: calc(var(--font-14) * var(--line-tight));
+  --press-scale: 0.96;
+  --chip-padding-x: 14px;
+  --chip-min-width: 72px;
+  --select-padding-right: 28px;
+  --select-chevron-inset: 10px;
+  --chip-letter-spacing: -0.01em;
+  --indeterminate-width: 30%;
+  --indeterminate-reduced-width: 40%;
+}
