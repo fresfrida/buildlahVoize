@@ -35,7 +35,7 @@ async function main(): Promise<void> {
   const view = createView(root, {
     play: () => {
       const target = latestState?.targetLanguage;
-      const source = latestState?.language;
+      const source = latestState?.sourceLanguage ?? latestState?.language;
       if (target && target !== "original") {
         if (source && source !== target && isValidLanguageCode(source)) {
           void warmupOnDeviceTranslator(source, target);
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
     setLanguage: (language) => send({ type: "setLanguage", tabId, language }),
     setTargetLanguage: (targetLanguage) => {
       if (targetLanguage !== "original") {
-        const source = latestState?.language ?? (targetLanguage === "en" ? "zh" : "en");
+        const source = latestState?.sourceLanguage ?? latestState?.language ?? (targetLanguage === "en" ? "zh" : "en");
         void warmupOnDeviceTranslator(source, targetLanguage);
       }
       send({ type: "setTargetLanguage", tabId, targetLanguage });

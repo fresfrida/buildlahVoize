@@ -107,7 +107,7 @@ export function createView(root: HTMLElement, handlers: ViewHandlers): View {
       master.set(!off, off ? PLAYER_TEXT.switchOff : PLAYER_TEXT.switchOn);
 
       title.textContent = state.title || PLAYER_TEXT.untitledPage;
-      title.lang = state.language ?? "";
+      title.lang = pageLanguage(state) ?? "";
       host.textContent = state.hostname;
       host.hidden = !state.hostname;
 
@@ -123,7 +123,7 @@ export function createView(root: HTMLElement, handlers: ViewHandlers): View {
       // Progress ticks arrive several times a second while reading; they must not touch these
       // controls, or a tap or an open dropdown in progress would be lost.
       const nextControlsKey = JSON.stringify([
-        state.language,
+        pageLanguage(state),
         state.languageChosenBy,
         state.targetLanguage,
         state.translationEngine,
@@ -137,7 +137,7 @@ export function createView(root: HTMLElement, handlers: ViewHandlers): View {
         controlsKey = nextControlsKey;
         language.set(
           languageOptions(state),
-          state.languageChosenBy === "site" && state.language ? state.language : AUTO,
+          state.languageChosenBy === "site" && pageLanguage(state) ? pageLanguage(state)! : AUTO,
           off,
         );
         translate.set(translateOptions(state), state.targetLanguage ?? "original", state.translationEngine, off);
@@ -211,17 +211,23 @@ function progressOf(state: PlayerState): number | null {
   }
 }
 
+/** The page's own language for the language field; the spoken language may be a translation. */
+function pageLanguage(state: PlayerState): SupportedLanguage | null {
+  return state.sourceLanguage !== undefined ? state.sourceLanguage : state.language;
+}
+
 function languageOptions(state: PlayerState): SelectOption[] {
-  const detected = state.languageChosenBy === "detected" && state.language;
+  const source = pageLanguage(state);
+  const detected = state.languageChosenBy === "detected" && source;
   const autoLabel = detected
-    ? `${getLanguageInfo(state.language!).label} ${PLAYER_TEXT.detectedSuffix}`
+    ? `${getLanguageInfo(source!).label} ${PLAYER_TEXT.detectedSuffix}`
     : PLAYER_TEXT.autoLanguage;
   const options: SelectOption[] = [
     { value: AUTO, label: autoLabel },
     ...Object.values(LANGUAGES).map((lang) => ({ value: lang.code, label: lang.label })),
   ];
-  if (state.language && !Object.hasOwn(LANGUAGES, state.language)) {
-    const extra = getLanguageInfo(state.language);
+  if (source && !Object.hasOwn(LANGUAGES, source)) {
+    const extra = getLanguageInfo(source);
     options.push({ value: extra.code, label: extra.label });
   }
   return options;
