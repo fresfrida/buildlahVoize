@@ -2,8 +2,8 @@ export const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT || "gdp-event-6c2kax"
 export const PORT = Number(process.env.PORT) || 8080;
 
 export const GEMINI_TEXT_MODEL = "gemini-3.5-flash";
-export const GEMINI_TTS_PRIMARY_MODEL = "gemini-3.1-flash-tts-preview";
-export const GEMINI_TTS_FALLBACK_MODEL = "gemini-2.5-flash-tts";
+// One TTS model for every sentence, so a voice never changes mid-read.
+export const GEMINI_TTS_MODEL = "gemini-2.5-flash-tts";
 
 export function vertexGenerateContentUrl(model: string): string {
   return `https://aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/global/publishers/google/models/${model}:generateContent`;

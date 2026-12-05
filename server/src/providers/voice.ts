@@ -1,7 +1,6 @@
 import { getVertexHeaders } from "../auth.js";
 import {
-  GEMINI_TTS_FALLBACK_MODEL,
-  GEMINI_TTS_PRIMARY_MODEL,
+  GEMINI_TTS_MODEL,
   resolveLanguageName,
   SupportedLanguage,
   vertexGenerateContentUrl,
@@ -203,6 +202,18 @@ interface TtsResponse {
   }>;
 }
 
+class TtsHttpError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+const RETRY_DELAY_MS = 600;
+
+function isRetryable(err: unknown): boolean {
+  return err instanceof TtsHttpError && (err.status === 429 || err.status >= 500);
+}
+
 async function callVertexTts(
   model: string,
   styledPrompt: string,
@@ -230,7 +241,7 @@ async function callVertexTts(
 
   if (!res.ok) {
     const errText = await res.text().catch(() => "");
-    throw new Error(`TTS ${model} ${res.status}: ${errText.slice(0, 300)}`);
+    throw new TtsHttpError(res.status, `TTS ${model} ${res.status}: ${errText.slice(0, 300)}`);
   }
 
   const json = (await res.json()) as TtsResponse;
@@ -249,6 +260,7 @@ export class GeminiVoiceProvider implements VoiceProvider {
     const cacheKey = `${voiceKey}:${language}:${text}`;
     const hit = this.cache.get(cacheKey);
     if (hit) {
+      console.info(`[tts] voice=${voiceKey} model=${hit.model} cached=true`);
       return {
         audioBase64: hit.audioBase64,
         mimeType: "audio/wav",
@@ -261,16 +273,23 @@ export class GeminiVoiceProvider implements VoiceProvider {
     const langName = resolveLanguageName(language).englishName;
     const styledPrompt = `Style: ${spec.styleInstruction}. Read verbatim (${langName}): ${text}`;
 
+    const model = GEMINI_TTS_MODEL;
     let audioBase64: string;
-    let model = GEMINI_TTS_PRIMARY_MODEL;
 
     try {
-      audioBase64 = await callVertexTts(GEMINI_TTS_PRIMARY_MODEL, styledPrompt, spec.voiceName);
-    } catch {
-      model = GEMINI_TTS_FALLBACK_MODEL;
-      audioBase64 = await callVertexTts(GEMINI_TTS_FALLBACK_MODEL, styledPrompt, spec.voiceName);
+      audioBase64 = await callVertexTts(model, styledPrompt, spec.voiceName);
+    } catch (err) {
+      if (!isRetryable(err)) {
+        console.info(`[tts] voice=${voiceKey} model=${model} cached=false failed: ${(err as Error).message}`);
+        throw err;
+      }
+      // Same model, one retry: a different model would sound like a different voice.
+      console.info(`[tts] voice=${voiceKey} model=${model} retrying once after: ${(err as Error).message}`);
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+      audioBase64 = await callVertexTts(model, styledPrompt, spec.voiceName);
     }
 
+    console.info(`[tts] voice=${voiceKey} model=${model} cached=false`);
     this.cache.set(cacheKey, { audioBase64, model });
 
     return {
