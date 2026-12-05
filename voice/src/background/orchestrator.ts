@@ -116,8 +116,6 @@ export async function handleCommand(command: PlayerCommand): Promise<void> {
       return setVoice(command.tabId, command.voiceKey);
     case "setSpeed":
       return setSpeed(command.tabId, command.speed);
-    case "prefetchVoice":
-      return prefetchVoice(command.tabId, command.voiceKey);
     case "translateResult": {
       const entry = pendingPopupTranslations.get(command.requestId);
       if (entry) {
@@ -613,19 +611,6 @@ function settleSwitch(gen: number): (outcome: SwitchOutcome) => void {
       });
     })();
   };
-}
-
-/**
- * Hover or focus on a voice chip while reading: synthesize the next part in that voice early,
- * only within the provider that is playing (hovering a paid voice during a free read costs nothing).
- */
-async function prefetchVoice(tabId: number, voiceKey: string): Promise<void> {
-  const state = getState();
-  const reading = getReading();
-  if (state.tabId !== tabId || state.status !== "playing" || !reading || !utteranceAlive) return;
-  const hovered = voiceByKey(voiceKey);
-  if (providerFor(hovered) !== active) return;
-  active.prefetch(hovered, reading.language);
 }
 
 async function stop(tabId: number): Promise<void> {

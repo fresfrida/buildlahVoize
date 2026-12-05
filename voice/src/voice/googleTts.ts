@@ -25,9 +25,9 @@ import type { SpeakEvents, SwitchOutcome, VoiceProvider } from "./provider";
 
 const MAX_IN_FLIGHT = CHUNKS_AHEAD;
 
+/** The Voize server's /api/tts reply (server/src/index.ts): WAV audio as base64. */
 interface TtsApiResponse {
-  audioContent?: string;
-  audio?: string;
+  audioBase64?: string;
   mimeType?: string;
   error?: string;
   message?: string;
@@ -458,7 +458,7 @@ async function synthesize(
   if (!response.ok) {
     throw new Error(json.message ?? json.error ?? `TTS ${response.status}`);
   }
-  const base64 = json.audioContent ?? json.audio;
+  const base64 = json.audioBase64;
   if (!base64) throw new Error("TTS returned no audio");
 
   const audio: ChunkAudio = { audio: base64, mimeType: json.mimeType, effect: voice.effect ?? null };

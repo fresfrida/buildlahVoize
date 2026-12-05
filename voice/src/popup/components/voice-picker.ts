@@ -18,7 +18,6 @@ export interface VoicePicker {
 }
 
 const GROUPS: readonly VoiceGroup[] = ["free", "fun", "natural"];
-const HOVER_INTENT_MS = 200;
 const SELECT_THRESHOLD = 8;
 
 /**
@@ -28,7 +27,6 @@ const SELECT_THRESHOLD = 8;
 export function createVoicePicker(
   label: string,
   onSelect: (key: string) => void,
-  onIntent: (key: string) => void,
 ): VoicePicker {
   const el = document.createElement("div");
   el.className = "voice-picker";
@@ -156,13 +154,8 @@ export function createVoicePicker(
       btn.textContent = voice.label;
       btn.title = voice.tagline;
 
+      // No hover/focus prefetch: it spent Gemini TTS calls (about 10 a minute) on voices never picked.
       btn.addEventListener("click", () => onSelect(voice.key));
-      let hover: ReturnType<typeof setTimeout> | undefined;
-      btn.addEventListener("pointerenter", () => {
-        hover = setTimeout(() => onIntent(voice.key), HOVER_INTENT_MS);
-      });
-      btn.addEventListener("pointerleave", () => clearTimeout(hover));
-      btn.addEventListener("focus", () => onIntent(voice.key));
 
       buttons.push(btn);
       pillsWrap.append(btn);

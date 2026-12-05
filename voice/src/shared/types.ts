@@ -106,7 +106,6 @@ export type PlayerCommand =
   | { type: "setMaster"; tabId: number; enabled: boolean }
   | { type: "setVoice"; tabId: number; voiceKey: string }
   | { type: "setSpeed"; tabId: number; speed: Speed }
-  | { type: "prefetchVoice"; tabId: number; voiceKey: string }
   | {
       type: "translateResult";
       tabId: number;

@@ -24,8 +24,6 @@ export interface ViewHandlers {
   setMaster(enabled: boolean): void;
   setVoice(key: string): void;
   setSpeed(speed: Speed): void;
-  /** Hover or focus on a voice: a hint, sent at background priority. */
-  prefetchVoice(key: string): void;
 }
 
 export interface View {
@@ -80,11 +78,7 @@ export function createView(root: HTMLElement, handlers: ViewHandlers): View {
     handlers.setTargetLanguage(value),
   );
 
-  const voices = createVoicePicker(
-    PLAYER_TEXT.voiceLabel,
-    (key) => handlers.setVoice(key),
-    (key) => handlers.prefetchVoice(key),
-  );
+  const voices = createVoicePicker(PLAYER_TEXT.voiceLabel, (key) => handlers.setVoice(key));
 
   const provider = el("p", "provider");
 
