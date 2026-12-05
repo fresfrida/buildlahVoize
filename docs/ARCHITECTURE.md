@@ -31,6 +31,13 @@ on-device Translator first, then `/api/translate`) → playback (`web/src/audio/
 - Gemini voices: `/api/tts` per sentence, 2 sentences prefetched ahead. If TTS fails, the read stops
   with "Gemini voice is busy right now. Pick Standard to keep listening."
 
+## Data flow (extension)
+Popup Play → service worker extracts the page in the user's own tab (works on sites that block
+Cloud Run, e.g. kompas.com) → detects the language → optional translation (Chrome on-device
+Translator, then `/api/translate`; the whole text before speaking) → Standard voice via `chrome.tts`,
+or Gemini voices via `/api/tts` played in an offscreen document, `CHUNKS_AHEAD = 3`. Blocked or
+unreadable pages use `/api/summarize`. Details: `voice/docs/ARCHITECTURE.md` (current-state block).
+
 ## Limits and safety
 - Rate limit (`server/src/middleware/rateLimit.ts`): 60 requests/min per IP and 300/min across all
   callers, per instance. With max 2 instances that caps total AI calls.

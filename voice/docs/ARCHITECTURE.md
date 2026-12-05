@@ -1,5 +1,26 @@
 # Architecture: Voice (page reader)
 
+> **Current state (2026-12-05). Read this first; it wins over the older sections below.**
+> The sections after this block describe the Inworld era (Nov 2026) and are kept as history.
+> The whole system (server, website, extension) is described in the repo-root `docs/ARCHITECTURE.md`.
+> - **No Inworld, no API key in the bundle.** Gemini voices go through the Voize server:
+>   `POST <backend>/api/tts` (`src/voice/googleTts.ts`), reply `audioBase64` (WAV), played in the
+>   offscreen document as before. Backend URL is injected at build time (`scripts/build.mjs`,
+>   `VOIZE_API_URL`, default the live Cloud Run URL); `host_permissions` list only that URL and localhost.
+> - **Other server calls:** `GET /api/voices` (catalog refresh, `src/config/voices.ts`),
+>   `POST /api/translate` (`src/translate/geminiTranslate.ts`), `POST /api/summarize` for blocked pages
+>   (`src/ai/summarize.ts`).
+> - **Translation:** Chrome's on-device Translator first (`src/translate/chromeTranslator.ts`, 3,000-char
+>   parts), then Gemini through the server. The whole page is translated before speaking (~27 s for a
+>   Kompas article on-device); streaming is in the backlog (root `docs/DECISIONS.md` D11).
+> - **Language state:** `PlayerState.sourceLanguage` is the page's own language (shown as "(detected)");
+>   `language` is the language being spoken.
+> - **Popup:** controls update in place; progress ticks never rebuild the voice chips or selects.
+>   No hover/focus prefetch on voice chips (root DECISIONS D10).
+> - **Gemini prefetch:** `CHUNKS_AHEAD = 3` in `src/config/constants.ts` (the website uses 2).
+> - **Safari-ready:** Chrome APIs sit behind `src/platform/` (see `docs/SAFARI.md`).
+> - **Git:** commit extension changes in the root repo `fresfrida/buildlahVoize`, never in `voice/.git`.
+
 Drafted by the Advisor on 2026-11-28 before any code. The Coder updates it where the build
 differs, in the same commit as the change.
 

@@ -69,12 +69,14 @@ npm run typecheck && npm run build
 ```
 1. Open `chrome://extensions` in Chrome and enable **Developer mode**.
 2. Click **Load unpacked** and select `voice/dist`.
+   (No build tools? Download the prebuilt `voize-extension.zip` from the live site, unzip it, and pick the unzipped folder instead.)
 3. Pin **Voize** or press `Alt+Shift+V` (`Option+Shift+V` on macOS) on any article, Gmail thread, Telegram/WhatsApp Web chat, Google Doc, or PDF.
 
 ### 3. Cloud Run Deploy & Teardown
 ```bash
-# Deploy single container (web + API) from repo root
-gcloud run deploy voize \
+# Deploy single container (web + API) from repo root.
+# CLOUDSDK_GCLOUDIGNORE_ENABLED=true makes gcloud honour .gcloudignore (keeps .env files and node_modules out of the upload).
+CLOUDSDK_GCLOUDIGNORE_ENABLED=true gcloud run deploy voize \
   --source . \
   --region asia-southeast1 \
   --project gdp-event-6c2kax \
