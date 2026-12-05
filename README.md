@@ -13,14 +13,14 @@
 |---|---|---|
 | **On-Device Translation** | **Chrome Built-in Translator API** | Free, private, zero-latency client-side translation (`en`, `zh`, `ta`, `id`) checked first before any cloud call (`Chrome AI · Free`). |
 | **Cloud Translation & Blocked-Page Summary** | **Gemini 3.5 Flash** (Vertex AI `global`) | Translates pairs unsupported on-device (e.g., Bahasa Melayu `ms`) and auto-summarizes login-gated, paywalled, or unreadable pages/PDFs/Google Docs starting with *"I can't read this word by word, so here's the summary."* |
-| **Expressive Fun & Natural Voices** | **Gemini 2.5 Flash TTS** (Vertex AI `global`) | Prompt-steered acting personas for **Fun** (`Breaking News`, `Gossip`, `Drill Sarge`, `Rapper`, `Spooky`, `Robot`) and **Natural** (`Podcaster F`, `Female`, `Podcaster M`, `Male`) voices, backed by a 50-entry LRU cache. |
+| **Expressive Fun & Natural Voices** | **Gemini 3.1 Flash TTS Preview** (Vertex AI `global`) | Prompt-steered acting personas for **Fun** (`Breaking News`, `Gossip`, `Drill Sarge`, `Rapper`, `Spooky`, `Robot`) and **Natural** (`Podcaster F`, `Female`, `Podcaster M`, `Male`) voices, backed by a 50-entry LRU cache. |
 | **Backend API & Web Hosting** | **Google Cloud Run** (`asia-southeast1`) | Single scale-to-zero (`--min-instances=0`) Node 24 container serving both `web/dist` and `/api/*`. Uses IAM Application Default Credentials (`google-auth-library`) — **zero API keys in the browser, extension, or git**. |
 
 ---
 
 ## Technical Merit Highlights
 
-- **Sentence-Chunked Audio Streaming & Crossfading:** Splits extracted/translated text into sentence chunks (`<= 420` chars), converts raw 24 kHz 16-bit mono PCM from `gemini-2.5-flash-tts` into RIFF/WAVE in Node (`server/src/utils/wav.ts`), prefetches the next 2 chunks, applies smooth `audio.playbackRate` (`0.5×–2×`), and crossfades live voice switches (120 ms crossfade in the extension offscreen player).
+- **Sentence-Chunked Audio Streaming & Crossfading:** Splits extracted/translated text into sentence chunks (`<= 420` chars), converts raw 24 kHz 16-bit mono PCM from `gemini-3.1-flash-tts-preview` into RIFF/WAVE in Node (`server/src/utils/wav.ts`), prefetches the next 2 chunks, applies smooth `audio.playbackRate` (`0.5×–2×`), and crossfades live voice switches (120 ms crossfade in the extension offscreen player).
 - **Web Audio Robot Filter:** `Robot` runs a live Web Audio API 50 Hz sine ring-modulator + soft-clip waveshaper (`web/src/audio/robotEffect.ts` & `voice/src/offscreen/robot-effect.ts`) over Gemini TTS audio.
 - **Hybrid Free-First Architecture:** Browser `window.speechSynthesis` / `chrome.tts` (`Standard`) + Chrome's on-device `Translator` API run free and offline first, escalating to Cloud Run + Vertex AI only when the user picks Gemini voices, unsupported translation pairs, or blocked-page summaries.
 - **SSRF Hardening & Bounded Extraction:** `/api/read-url` blocks private/loopback IPv4, hex/compatible IPv6 (`::ffff:xxxx:yyyy`, `::xxxx:yyyy`), NAT64 (`64:ff9b::/96`), 6to4 (`2002::/16`), link-local/unique-local IPv6, internal hostnames, and DNS rebinding via `undici` IP-pinned `Agent` sockets (`server/src/utils/ssrf.ts`), plus bounded streaming byte readers (5 MB HTML/text, 12 MB PDF) across `@mozilla/readability`, `linkedom`, Google Docs export, and `unpdf`.
