@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env*
+!.env.example
+.DS_Store
+
+# Internal process files: kept on disk for the team, not published
+CLAUDE.md
+plan/
+docs/HANDOFF.md
+docs/KANBAN.md
+docs/NEXT-BRIEF.md
+docs/FREEZE-DRAFTS.md
+docs/BUILD-PROMPT.md
+docs/ROADMAP-justbuildlah.md

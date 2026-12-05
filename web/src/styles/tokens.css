@@ -1,0 +1,61 @@
+:root {
+  /* Surfaces & Ink */
+  --color-bg-paper: #FAF8F4;      /* Website warm off-white page background */
+  --color-surface: #FFFFFF;       /* Popup canvas, website cards & inputs */
+  --color-sunken: #F2F0EC;        /* Progress track, switch-off track, extension promo band */
+  --color-border: #D8D4CD;        /* Input outlines, chip borders */
+  --color-border-subtle: #E5E2DC; /* Hairline card dividers on website */
+  --color-text: #1C1B19;          /* Primary warm charcoal text (16.9:1 on #FFFFFF) */
+  --color-muted: #6B665E;         /* Secondary text, hosts, captions (5.2:1 on #FFFFFF, WCAG AA) */
+
+  /* Brand & Semantic Accents */
+  --color-brand: #1B4D3E;         /* Deep forest teal: primary CTA, active speed, focus ring (9.7:1 on #FFF) */
+  --color-brand-hover: #153D31;   /* Hover/pressed primary CTA */
+  --color-brand-soft: #E7F0EC;    /* Selected voice chip bg, website play circle, highlight */
+  --color-on-brand: #FFFFFF;      /* Text/icons on --color-brand */
+
+  --color-speaking: #0F766E;      /* Active speaking teal: progress fill, waveform, badge */
+  --color-working: #B45309;       /* Amber: working, translating, summary notice icon */
+  --color-working-bg: #FDF6E9;    /* Calm warm amber-cream tint for Summary Mode banner */
+  --color-working-border: #E9D5B0;/* Soft amber hairline for Summary Mode banner */
+  --color-working-text: #78350F;  /* High-contrast summary banner text (8.4:1 on #FDF6E9) */
+  --color-danger: #B42318;        /* Error red (6.0:1 on #FFFFFF) */
+  --color-danger-bg: #FEF2F2;     /* Error banner tint */
+
+  /* Typography */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  --font-12: 12px;
+  --font-14: 14px;
+  --font-16: 16px;
+  --font-20: 20px;
+  --line-tight: 1.35;
+  --line-body: 1.5;
+  --line-reader: 1.7;
+
+  /* Spacing & Radius */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-full: 999px;
+
+  /* Controls & Accessibility */
+  --popup-width: 360px;
+  --tap-min: 44px;                /* Minimum height/width for all interactive targets */
+  --button-primary: 56px;
+  --button-web-play: 52px;
+  --focus-ring: 2px solid #1B4D3E;
+  --focus-offset: 2px;
+  --disabled-opacity: 0.4;
+  --motion-fast: 120ms;
+  --motion-slow: 1.2s;
+  --spinner-size: 10px;
+  --shadow-card: 0 2px 12px rgba(28, 27, 25, 0.04);
+}
