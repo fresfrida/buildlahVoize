@@ -417,6 +417,7 @@ export const App: React.FC = () => {
 
         <PlayerCard
           title={title}
+          sourceUrl={url}
           mode={mode}
           status={status}
           translatingTo={translatingTo}

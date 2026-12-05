@@ -583,6 +583,32 @@ select {
 
 .summary-banner-text {
   margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.summary-banner-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.summary-banner-btn {
+  min-height: var(--tap-min);
+  padding: 0 14px;
+  border-radius: var(--radius-12);
+  border: 1.5px solid var(--color-brand);
+  background-color: var(--color-surface);
+  color: var(--color-brand);
+  font-size: var(--font-12);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.summary-banner-btn:hover {
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
 }
 
 .player-notice {
@@ -946,6 +972,7 @@ select {
   color: var(--color-brand);
   font-size: var(--font-14);
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease;
 }

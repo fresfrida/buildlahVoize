@@ -1,8 +1,16 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ChromeIcon } from "./Icons";
+
+export const SHOW_EXTENSION_HINT_EVENT = "voize:show-extension-hint";
 
 export const ExtensionBand: React.FC = () => {
   const [showHint, setShowHint] = useState(false);
+
+  useEffect(() => {
+    const open = () => setShowHint(true);
+    window.addEventListener(SHOW_EXTENSION_HINT_EVENT, open);
+    return () => window.removeEventListener(SHOW_EXTENSION_HINT_EVENT, open);
+  }, []);
 
   return (
     <section
@@ -26,18 +34,18 @@ export const ExtensionBand: React.FC = () => {
         </div>
 
         <div className="extension-right">
-          <button
-            type="button"
+          <a
+            href="/voize-extension.zip"
+            download
             className="extension-cta-btn"
-            onClick={() => setShowHint((prev) => !prev)}
+            onClick={() => setShowHint(true)}
           >
             Get the Chrome extension <span aria-hidden="true">→</span>
-          </button>
+          </a>
           <span className="extension-caption">Safari-ready extension architecture</span>
           {showHint && (
             <p className="extension-install-note" role="status">
-              Load unpacked from the <code>voice/dist</code> extension bundle in{" "}
-              <code>chrome://extensions</code> (Developer Mode).
+              Unzip it, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the unzipped folder.
             </p>
           )}
         </div>

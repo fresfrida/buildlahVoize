@@ -12,6 +12,7 @@ import {
   VolumeIcon,
   VolumeMutedIcon,
 } from "./Icons";
+import { SHOW_EXTENSION_HINT_EVENT } from "./ExtensionBand";
 
 export type PlayerStatus =
   | "idle"
@@ -25,6 +26,7 @@ export type PlayerStatus =
 
 interface PlayerCardProps {
   title: string;
+  sourceUrl: string;
   mode: "full" | "summary" | null;
   status: PlayerStatus;
   translatingTo: SupportedLanguage | null;
@@ -98,8 +100,24 @@ function getStatusMeta(
   }
 }
 
+function siteName(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  try {
+    const parsed = new URL(trimmed.includes("://") ? trimmed : `https://${trimmed}`);
+    return parsed.hostname.replace(/^www\./, "");
+  } catch {
+    return "This site";
+  }
+}
+
+function showExtensionInstall(): void {
+  document.getElementById("extension-band")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  window.dispatchEvent(new Event(SHOW_EXTENSION_HINT_EVENT));
+}
+
 export const PlayerCard: React.FC<PlayerCardProps> = ({
   title,
+  sourceUrl,
   mode,
   status,
   translatingTo,
@@ -184,9 +202,14 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
         {mode === "summary" && status !== "error" && (
           <div className="summary-banner" role="status" aria-live="polite">
             <InfoIcon size={14} className="summary-banner-icon" />
-            <p className="summary-banner-text">
-              <strong>Summary mode · Full text is blocked here</strong> — summarized by Gemini 3.5 Flash.
-            </p>
+            <div className="summary-banner-body">
+              <p className="summary-banner-text">
+                {siteName(sourceUrl)} blocks our server, so here is a Gemini summary instead. To hear every word, please install the Voize extension. It reads the page right in your browser.
+              </p>
+              <button type="button" className="summary-banner-btn" onClick={showExtensionInstall}>
+                Install the extension
+              </button>
+            </div>
           </div>
         )}
 
