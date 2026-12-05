@@ -12,6 +12,8 @@ To override for local backend development, set `VOIZE_API_URL=http://localhost:8
 
 ## Build & Load Unpacked in Chrome
 
+Prebuilt: download `voize-extension.zip` from the live site, unzip it, and load the unzipped folder (steps 1 to 3 below). To build it yourself:
+
 ```bash
 npm install
 npm run typecheck
